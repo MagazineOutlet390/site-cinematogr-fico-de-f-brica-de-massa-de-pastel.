@@ -43,7 +43,13 @@ function buildStaticRouteHtml(baseHtml: string, options: StaticRouteOptions): st
   const safeDescAttr = escapeHtmlAttr(options.description);
   const safeRobotsAttr = escapeHtmlAttr(options.robots);
   const ogType = options.ogType ?? 'website';
-  const ogImage = escapeHtmlAttr(options.ogImage ?? '/images/hero-poster.webp');
+  const origin = process.env.SITE_URL?.trim().replace(/\/$/, '') || '';
+  const absolute = (value: string) => origin ? new URL(value, origin).href : value;
+  const ogImage = escapeHtmlAttr(absolute(options.ogImage ?? '/images/hero-poster.webp'));
+  html = html.replace(/<meta\s+property="og:url"[\s\S]*?\/>/, options.canonicalPath ? `<meta property="og:url" content="${escapeHtmlAttr(absolute(options.canonicalPath))}" />` : '');
+  if (options.ogImage && options.ogImage !== '/images/hero-poster.webp') {
+    html = html.replace(/<meta\s+property="og:image:(?:width|height|alt)"[^>]*\/>/g, '');
+  }
 
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`);
 
@@ -116,7 +122,7 @@ function buildStaticRouteHtml(baseHtml: string, options: StaticRouteOptions): st
   const headAdditions: string[] = [];
   if (options.canonicalPath) {
     headAdditions.push(
-      `    <link rel="canonical" href="${escapeHtmlAttr(options.canonicalPath)}" />`
+      `    <link rel="canonical" href="${escapeHtmlAttr(absolute(options.canonicalPath))}" />`
     );
   }
   if (options.manifestHref) {
@@ -187,6 +193,13 @@ export default defineConfig(() => {
           }
 
           const baseHtml = fs.readFileSync(baseHtmlPath, 'utf-8');
+          const origin = process.env.SITE_URL?.trim().replace(/\/$/, '');
+          if (origin) {
+            const homeHtml = baseHtml
+              .replace(/(<meta\s+(?:property="og:(?:url|image)"|name="twitter:image")\s+content=")(\/[^"]*)"/g, (_, prefix, value) => prefix + escapeHtmlAttr(new URL(value, origin).href) + '"')
+              .replace('</head>', `<link rel="canonical" href="${escapeHtmlAttr(new URL('/', origin).href)}" />\n</head>`);
+            fs.writeFileSync(baseHtmlPath, homeHtml, 'utf-8');
+          }
 
           // 1. /blog -> dist/blog.html
           const blogIndexListHtml = BLOG_POSTS.map(

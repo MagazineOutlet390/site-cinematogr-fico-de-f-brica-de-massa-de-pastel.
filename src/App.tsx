@@ -56,9 +56,9 @@ function HomeView({
         '@type': 'WebPage',
         '@id': `${origin}/#webpage`,
         url: `${origin}/`,
-        name: 'Fábrica de Massa de Pastel e Pão de Queijo | Sabor dos Corações',
+        name: 'Fábrica de Massa de Pastel | Sabor dos Corações',
         description:
-          'Compre massa de pastel sequinha e crocante e pão de queijo congelado direto da fábrica. Atendemos pastelarias, lanchonetes, conveniências e buffets.',
+          'Massa de pastel sequinha e crocante e pão de queijo congelado direto da fábrica. Atendemos pastelarias, lanchonetes e outros comércios.',
         inLanguage: 'pt-BR',
         isPartOf: { '@id': `${origin}/#website` },
         about: { '@id': `${origin}/#organization` },
@@ -79,9 +79,9 @@ function HomeView({
   }, []);
 
   useRouteSeo({
-    title: 'Fábrica de Massa de Pastel e Pão de Queijo | Sabor dos Corações',
+    title: 'Fábrica de Massa de Pastel | Sabor dos Corações',
     description:
-      'Compre massa de pastel sequinha e crocante e pão de queijo congelado direto da fábrica. Atendemos pastelarias, lanchonetes, conveniências e buffets.',
+      'Massa de pastel sequinha e crocante e pão de queijo congelado direto da fábrica. Atendemos pastelarias, lanchonetes e outros comércios.',
     canonicalPath: '/',
     ogType: 'website',
     structuredData: homeStructuredData,

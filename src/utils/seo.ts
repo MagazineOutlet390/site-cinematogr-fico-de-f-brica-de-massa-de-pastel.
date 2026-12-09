@@ -70,6 +70,13 @@ export function useRouteSeo({
       description
     );
     upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    if (canonicalPath === '/') {
+      const image = new URL('/images/hero-poster.webp', origin).href;
+      upsertMeta('meta[property="og:image"]', 'property', 'og:image', image);
+      upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', image);
+      upsertMeta('meta[property="og:image:width"]', 'property', 'og:image:width', '1920');
+      upsertMeta('meta[property="og:image:height"]', 'property', 'og:image:height', '1088');
+    }
     upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
     upsertMeta(
       'meta[name="twitter:description"]',
