@@ -1,0 +1,6 @@
+{
+  "name": "Sabor de Corações — Fábrica de Massa de Pastel B2B",
+  "description": "Plataforma B2B da Fábrica de Massa de Pastel Sabor de Corações para pastelarias, padarias, lanchonetes, quiosques e revendedores com compra direta de fábrica.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "/pastelaria",
+  "name": "Sabor dos Corações — Delivery",
+  "short_name": "Sabor Delivery",
+  "description": "Conheça o cardápio da Pastelaria Sabor dos Corações, escolha seus sabores favoritos e faça seu pedido pelo WhatsApp.",
+  "lang": "pt-BR",
+  "start_url": "/pastelaria",
+  "scope": "/pastelaria",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#E21C21",
+  "background_color": "#090807",
+  "icons": [
+    {
+      "src": "/pastelaria/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pastelaria/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pastelaria/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

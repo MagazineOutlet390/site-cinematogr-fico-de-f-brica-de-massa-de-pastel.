@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-red: #E21C21;
+  --color-brand-red-hover: #C4151A;
+  --color-brand-yellow: #E2C607;
+  --color-brand-surface: #F2F2F2;
+  --color-brand-obsidian: #090807;
+  --color-brand-charcoal: #141210;
+  --color-brand-ink: #141210;
+  --color-brand-muted: #9E968E;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #090807;
+    color: #F2F2F2;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  h3, h4 {
+    text-wrap: balance;
+  }
+
+  /* WCAG 2.2 AA Keyboard Focus Ring */
+  :focus-visible {
+    outline: 2px solid #E21C21;
+    outline-offset: 3px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* =========================================================================
+   RED & WHITE LUMINOUS SHIMMER FOR ALL H1 AND H2 HEADINGS
+   Strictly institutional red (#E21C21 / #9F1115 / #FF4D52) and white (#FFFFFF / #F2F2F2)
+   with calm sweep and intentional rest dwell (zero strobe/flash).
+   ========================================================================= */
+@keyframes shimmerSweep {
+  0% {
+    background-position: 160% 50%;
+  }
+  58% {
+    background-position: -60% 50%;
+  }
+  100% {
+    background-position: -60% 50%;
+  }
+}
+
+.heading-shimmer-dark {
+  background-image: linear-gradient(
+    112deg,
+    #F2F2F2 0%,
+    #F2F2F2 36%,
+    #E21C21 46%,
+    #FFFFFF 51%,
+    #FF5A5E 56%,
+    #F2F2F2 66%,
+    #F2F2F2 100%
+  );
+  background-size: 240% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: shimmerSweep 6.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.heading-shimmer-light {
+  background-image: linear-gradient(
+    112deg,
+    #141210 0%,
+    #141210 35%,
+    #B81419 45%,
+    #FFFFFF 50%,
+    #E21C21 55%,
+    #141210 66%,
+    #141210 100%
+  );
+  background-size: 240% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: shimmerSweep 6.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* =========================================================================
+   VERTICAL TRIPLE CAROUSEL — SEAMLESS INFINITE SCROLL & REAL CSS MASK FADE
+   ========================================================================= */
+@keyframes verticalTrackUp {
+  0% {
+    transform: translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes verticalTrackDown {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
+.carousel-mask-vertical {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 10%,
+    #000 22%,
+    #000 78%,
+    rgba(0, 0, 0, 0.45) 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 10%,
+    #000 22%,
+    #000 78%,
+    rgba(0, 0, 0, 0.45) 90%,
+    transparent 100%
+  );
+}
+
+.track-scroll-up {
+  animation: verticalTrackUp 34s linear infinite;
+  will-change: transform;
+}
+
+.track-scroll-down {
+  animation: verticalTrackDown 38s linear infinite;
+  will-change: transform;
+}
+
+.track-scroll-up-alt {
+  animation: verticalTrackUp 36s linear infinite;
+  will-change: transform;
+}
+
+.track-paused {
+  animation-play-state: paused !important;
+}
+
+/* Respect prefers-reduced-motion and explicit user motion-pause preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .heading-shimmer-dark,
+  .heading-shimmer-light {
+    animation: none;
+    background-image: none;
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
+  }
+  .heading-shimmer-dark {
+    color: #F2F2F2;
+  }
+  .heading-shimmer-light {
+    color: #141210;
+  }
+  .track-scroll-up,
+  .track-scroll-down,
+  .track-scroll-up-alt {
+    animation: none !important;
+    transform: translate3d(0, 0, 0) !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html.motion-paused .heading-shimmer-dark {
+  animation: none;
+  background-image: none;
+  color: #F2F2F2;
+  -webkit-text-fill-color: #F2F2F2;
+}
+
+html.motion-paused .heading-shimmer-light {
+  animation: none;
+  background-image: none;
+  color: #141210;
+  -webkit-text-fill-color: #141210;
+}
+
+html.motion-paused .track-scroll-up,
+html.motion-paused .track-scroll-down,
+html.motion-paused .track-scroll-up-alt {
+  animation-play-state: paused !important;
+}
+
+html.motion-paused *,
+html.motion-paused *::before,
+html.motion-paused *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
