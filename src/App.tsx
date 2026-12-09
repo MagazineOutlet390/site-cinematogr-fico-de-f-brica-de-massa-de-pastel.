@@ -20,8 +20,10 @@ import { BlogPreviewSection } from './components/BlogPreviewSection';
 import { B2BQuoteSection } from './components/B2BQuoteSection';
 import { BlogIndexPage } from './components/BlogIndexPage';
 import { BlogArticlePage } from './components/BlogArticlePage';
+import { ArrowLeft } from 'lucide-react';
 import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { ShimmerHeading } from './components/ShimmerHeading';
 
 const PastelariaDeliveryPage = lazy(
   () => import('./features/delivery/PastelariaDeliveryPage')
@@ -134,6 +136,69 @@ function HomeView({
   );
 }
 
+function NotFoundPage({
+  onNavigate,
+}: {
+  onNavigate: (path: string, hash?: string) => void;
+}) {
+  useRouteSeo({
+    title: 'Página não encontrada | Sabor dos Corações',
+    description:
+      'O endereço solicitado não foi encontrado no site da Fábrica de Massa de Pastel Sabor dos Corações.',
+    canonicalPath: '/404',
+    ogType: 'website',
+    robotsContent: 'noindex, nofollow',
+  });
+
+  return (
+    <section
+      aria-labelledby="not-found-heading"
+      className="min-h-[75vh] bg-[#F2F2F2] pt-36 pb-24 text-[#141210]"
+    >
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 text-center space-y-6">
+        <p className="font-mono text-xs tracking-[0.08em] text-[#E21C21]">
+          Erro 404
+        </p>
+        <ShimmerHeading
+          as="h1"
+          tone="light-bg"
+          id="not-found-heading"
+          className="font-editorial text-3xl sm:text-5xl font-semibold leading-[1.1]"
+        >
+          Página não encontrada
+        </ShimmerHeading>
+        <p className="text-base leading-relaxed text-[#5C5752]">
+          O endereço solicitado não existe ou foi movido. Utilize os links abaixo
+          para acessar a página inicial da fábrica ou o blog.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+            }}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#E21C21] px-5 py-2.5 text-sm font-semibold text-[#F2F2F2] transition-colors hover:bg-[#C4151A]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Voltar para a página inicial</span>
+          </a>
+          <a
+            href="/blog"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/blog');
+            }}
+            className="inline-flex min-h-[44px] items-center rounded-md border border-[#141210]/20 px-5 py-2.5 text-sm font-semibold text-[#141210] transition-colors hover:border-[#E21C21] hover:text-[#E21C21]"
+          >
+            Ir para o Blog
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
@@ -223,9 +288,8 @@ export default function App() {
       ? currentPath.slice(0, -1)
       : currentPath;
 
-  const isPastelariaRoute =
-    normalizedPath === '/pastelaria' ||
-    normalizedPath.startsWith('/pastelaria/');
+  const isHome = normalizedPath === '/' || normalizedPath === '/index.html';
+  const isPastelariaRoute = normalizedPath === '/pastelaria';
   const isBlogIndex = normalizedPath === '/blog';
   const blogArticleMatch = normalizedPath.startsWith('/blog/')
     ? normalizedPath.slice('/blog/'.length)
@@ -265,7 +329,7 @@ export default function App() {
                 slug={blogArticleMatch}
                 onNavigate={navigateTo}
               />
-            ) : (
+            ) : isHome ? (
               <HomeView
                 selectedSegment={selectedSegment}
                 selectedProductNames={selectedProductNames}
@@ -276,6 +340,8 @@ export default function App() {
                 onStartQuote={handleStartQuote}
                 onNavigate={navigateTo}
               />
+            ) : (
+              <NotFoundPage onNavigate={navigateTo} />
             )}
           </main>
 

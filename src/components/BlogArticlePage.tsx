@@ -90,7 +90,8 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
       ? post.excerpt
       : 'Conteúdos editoriais da Fábrica de Massa de Pastel Sabor dos Corações.',
     canonicalPath: post ? `/blog/${post.slug}` : '/blog',
-    ogType: 'article',
+    ogType: post ? 'article' : 'website',
+    robotsContent: post ? 'index, follow' : 'noindex, nofollow',
     structuredData,
   });
 
