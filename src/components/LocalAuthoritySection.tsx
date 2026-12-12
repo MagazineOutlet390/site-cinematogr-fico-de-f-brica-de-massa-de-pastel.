@@ -1,3 +1,4 @@
+import {measure} from '../utils/measurement';
 import React, { useState } from 'react';
 import {
   ExternalLink,
@@ -75,6 +76,7 @@ export const LocalAuthoritySection: React.FC = () => {
 
               <a
                 href={OFFICIAL_CHANNELS.googleProfileUrl}
+                  onClick={() => measure('map_click', {cta_location: 'LocalAuthoritySection'})}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-start justify-between gap-4 py-5 transition-colors hover:text-[#E21C21]"
@@ -196,6 +198,7 @@ export const LocalAuthoritySection: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#F2F2F2]/12">
                     <a
                       href={OFFICIAL_CHANNELS.googleProfileUrl}
+                  onClick={() => measure('map_click', {cta_location: 'LocalAuthoritySection'})}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#E21C21] px-4 py-2 text-xs sm:text-sm font-semibold text-[#F2F2F2] transition-colors hover:bg-[#C4151A]"

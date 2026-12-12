@@ -1,3 +1,4 @@
+import { measure } from './measurement';
 declare global {
   interface Window {
     dataLayer?: Array<Record<string, unknown>>;
@@ -11,39 +12,11 @@ export interface WhatsAppClickPayload {
   path?: string;
 }
 
-/**
- * Dispatches standardized `whatsapp_click` tracking compatible with GTM/dataLayer,
- * GA4 gtag, and native DOM CustomEvent listeners without throwing if unconfigured.
- */
-export function trackWhatsAppClick(payload: WhatsAppClickPayload): void {
-  if (typeof window === 'undefined') return;
-
-  const eventData = {
-    event: 'whatsapp_click',
-    whatsapp_source: payload.source,
-    whatsapp_context: payload.contextLabel || 'geral',
-    page_path: payload.path || window.location.pathname,
-    timestamp: new Date().toISOString(),
-  };
-
-  if (Array.isArray(window.dataLayer)) {
-    window.dataLayer.push(eventData);
-  }
-
-  if (typeof window.gtag === 'function') {
-    window.gtag('event', 'whatsapp_click', {
-      event_category: 'B2B_Conversion',
-      event_label: payload.source,
-      context_label: payload.contextLabel || 'geral',
-      page_path: eventData.page_path,
-    });
-  }
-
-  window.dispatchEvent(
-    new CustomEvent('whatsapp_click', {
-      detail: eventData,
-    })
-  );
+export function trackWhatsAppClick({source}: WhatsAppClickPayload) {
+  measure('whatsapp_click', {
+    cta_location: source,
+    contact_source: source === 'b2b_quote_form' ? 'budget_form' : 'direct',
+  });
 }
 
 export type DeliveryAnalyticsEventName =
@@ -111,14 +84,6 @@ export function trackDeliveryEvent(
       price: item.price,
       quantity: item.quantity,
     }));
-  }
-
-  if (Array.isArray(window.dataLayer)) {
-    window.dataLayer.push(cleanPayload);
-  }
-
-  if (typeof window.gtag === 'function') {
-    window.gtag('event', eventName, cleanPayload);
   }
 
   window.dispatchEvent(

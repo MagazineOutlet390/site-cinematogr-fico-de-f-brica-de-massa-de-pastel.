@@ -1,3 +1,4 @@
+import {measure} from '../utils/measurement';
 import React from 'react';
 import { OFFICIAL_CHANNELS } from '../data/b2bCatalog';
 import { trackWhatsAppClick } from '../utils/analytics';
@@ -143,6 +144,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <a
                   href={OFFICIAL_CHANNELS.googleProfileUrl}
+                  onClick={() => measure('map_click', {cta_location: 'Footer'})}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[#E2C607] transition-colors"

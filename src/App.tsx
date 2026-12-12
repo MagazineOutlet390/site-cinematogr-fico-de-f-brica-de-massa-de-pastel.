@@ -1,3 +1,4 @@
+import {routeChanged} from './utils/measurement';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -202,6 +203,7 @@ export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
+  useEffect(() => { routeChanged(); }, [currentPath]);
   const [blogInitialCategory, setBlogInitialCategory] =
     useState<string>('Todos');
   const [selectedSegment, setSelectedSegment] =
