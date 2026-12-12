@@ -1,3 +1,4 @@
+import {measure} from '../utils/measurement';
 import React, { useState, useEffect } from 'react';
 import { Check, Copy, ExternalLink, MapPin, MessageCircle, Send } from 'lucide-react';
 import {
@@ -202,6 +203,12 @@ export const B2BQuoteSection: React.FC<B2BQuoteSectionProps> = ({
           {/* Right Form */}
           <div className="lg:col-span-7">
             <form
+              onInput={e => {
+                if (!e.currentTarget.dataset.started) {
+                  e.currentTarget.dataset.started = 'yes';
+                  measure('contact_form_start');
+                }
+              }}
               onSubmit={handleSubmit}
               noValidate
               className="rounded-lg border border-[#F2F2F2]/12 bg-[#141210] p-6 sm:p-8 space-y-5"
