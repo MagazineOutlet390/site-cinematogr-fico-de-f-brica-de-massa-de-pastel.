@@ -15,6 +15,7 @@ import { BLOG_CATEGORIES, BLOG_POSTS, BlogPost } from '../data/blogPosts';
 import { OFFICIAL_CHANNELS } from '../data/b2bCatalog';
 import { trackWhatsAppClick } from '../utils/analytics';
 import { useRouteSeo } from '../utils/seo';
+import { SITE_ORIGIN } from '../utils/siteOrigin';
 import { ShimmerHeading } from './ShimmerHeading';
 
 interface BlogArticlePageProps {
@@ -38,45 +39,44 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
 
   const structuredData = useMemo(() => {
     if (!post) return [];
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
     return [
       {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: `${origin}/` },
-          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${origin}/blog` },
+          { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog` },
           {
             '@type': 'ListItem',
             position: 3,
             name: post.title,
-            item: `${origin}/blog/${post.slug}`,
+            item: `${SITE_ORIGIN}/blog/${post.slug}`,
           },
         ],
       },
       {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
-        '@id': `${origin}/blog/${post.slug}#article`,
+        '@id': `${SITE_ORIGIN}/blog/${post.slug}#article`,
         headline: post.title,
         description: post.excerpt,
-        image: `${origin}${post.coverImage}`,
+        image: `${SITE_ORIGIN}${post.coverImage}`,
         datePublished: post.publishedAt,
         dateModified: post.updatedAt,
         author: {
           '@type': 'Organization',
-          '@id': `${origin}/#organization`,
+          '@id': `${SITE_ORIGIN}/#organization`,
           name: post.author,
         },
         publisher: {
           '@type': 'Organization',
-          '@id': `${origin}/#organization`,
+          '@id': `${SITE_ORIGIN}/#organization`,
           name: OFFICIAL_CHANNELS.legalTitle,
         },
         mainEntityOfPage: {
           '@type': 'WebPage',
-          '@id': `${origin}/blog/${post.slug}#webpage`,
-          isPartOf: { '@id': `${origin}/#website` },
+          '@id': `${SITE_ORIGIN}/blog/${post.slug}#webpage`,
+          isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
         },
       },
     ];
@@ -89,7 +89,8 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
     description: post
       ? post.excerpt
       : 'Conteúdos editoriais da Fábrica de Massa de Pastel Sabor dos Corações.',
-    canonicalPath: post ? `/blog/${post.slug}` : '/blog',
+    canonicalPath: post ? `/blog/${post.slug}` : undefined,
+    ogImage: post?.coverImage,
     ogType: post ? 'article' : 'website',
     robotsContent: post ? 'index, follow' : 'noindex, nofollow',
     structuredData,
@@ -152,10 +153,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
   const relatedPosts = BLOG_POSTS.filter((p) =>
     post.relatedSlugs.includes(p.slug)
   );
-  const currentUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/blog/${post.slug}`
-      : `/blog/${post.slug}`;
+  const currentUrl = `${SITE_ORIGIN}/blog/${post.slug}`;
 
   const whatsappArticleUrl = `${OFFICIAL_CHANNELS.whatsappUrl}?text=${encodeURIComponent(
     `Olá, equipe Sabor dos Corações! Li o artigo "${post.title}" no blog e gostaria de solicitar um orçamento direto da fábrica.`

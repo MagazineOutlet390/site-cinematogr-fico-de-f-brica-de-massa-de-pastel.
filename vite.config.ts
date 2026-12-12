@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {siteUrl} from './src/utils/siteOrigin';
 import {BLOG_POSTS} from './src/data/blogPosts';
 import {PASTELARIA_CONFIG} from './src/features/delivery/config/pastelariaConfig';
 
@@ -36,6 +37,14 @@ function escapeHtmlText(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+function absolutizeSchemaUrl(key: string, value: unknown): unknown {
+  if (['@id', 'url', 'image', 'logo', 'item'].includes(key) &&
+      typeof value === 'string' && value.startsWith('/')) {
+    return siteUrl(value);
+  }
+  return value;
+}
+
 function buildStaticRouteHtml(baseHtml: string, options: StaticRouteOptions): string {
   let html = baseHtml;
   const safeTitle = escapeHtmlText(options.title);
@@ -43,10 +52,8 @@ function buildStaticRouteHtml(baseHtml: string, options: StaticRouteOptions): st
   const safeDescAttr = escapeHtmlAttr(options.description);
   const safeRobotsAttr = escapeHtmlAttr(options.robots);
   const ogType = options.ogType ?? 'website';
-  const origin = process.env.SITE_URL?.trim().replace(/\/$/, '') || '';
-  const absolute = (value: string) => origin ? new URL(value, origin).href : value;
-  const ogImage = escapeHtmlAttr(absolute(options.ogImage ?? '/images/hero-poster.webp'));
-  html = html.replace(/<meta\s+property="og:url"[\s\S]*?\/>/, options.canonicalPath ? `<meta property="og:url" content="${escapeHtmlAttr(absolute(options.canonicalPath))}" />` : '');
+  const ogImage = escapeHtmlAttr(siteUrl(options.ogImage ?? '/images/hero-poster.webp'));
+  html = html.replace(/<meta\s+property="og:url"[\s\S]*?\/>/, options.canonicalPath ? `<meta property="og:url" content="${escapeHtmlAttr(siteUrl(options.canonicalPath))}" />` : '');
   if (options.ogImage && options.ogImage !== '/images/hero-poster.webp') {
     html = html.replace(/<meta\s+property="og:image:(?:width|height|alt)"[^>]*\/>/g, '');
   }
@@ -122,7 +129,7 @@ function buildStaticRouteHtml(baseHtml: string, options: StaticRouteOptions): st
   const headAdditions: string[] = [];
   if (options.canonicalPath) {
     headAdditions.push(
-      `    <link rel="canonical" href="${escapeHtmlAttr(absolute(options.canonicalPath))}" />`
+      `    <link rel="canonical" href="${escapeHtmlAttr(siteUrl(options.canonicalPath))}" />`
     );
   }
   if (options.manifestHref) {
@@ -131,7 +138,7 @@ function buildStaticRouteHtml(baseHtml: string, options: StaticRouteOptions): st
     );
   }
   if (options.structuredData) {
-    const serialized = JSON.stringify(options.structuredData).replace(/</g, '\\u003c');
+    const serialized = JSON.stringify(options.structuredData, absolutizeSchemaUrl).replace(/</g, '\\u003c');
     headAdditions.push(
       `    <script type="application/ld+json" id="route-jsonld">${serialized}</script>`
     );
@@ -192,21 +199,42 @@ export default defineConfig(() => {
             fs.unlinkSync(distRedirects);
           }
 
-          const baseHtml = fs.readFileSync(baseHtmlPath, 'utf-8');
-          const origin = process.env.SITE_URL?.trim().replace(/\/$/, '');
-          if (origin) {
-            const homeHtml = baseHtml
-              .replace(/(<meta\s+(?:property="og:(?:url|image)"|name="twitter:image")\s+content=")(\/[^"]*)"/g, (_, prefix, value) => prefix + escapeHtmlAttr(new URL(value, origin).href) + '"')
-              .replace('</head>', `<link rel="canonical" href="${escapeHtmlAttr(new URL('/', origin).href)}" />\n</head>`);
-            fs.writeFileSync(baseHtmlPath, homeHtml, 'utf-8');
-          }
+          const baseHtml = fs.readFileSync(baseHtmlPath, 'utf-8').replace(
+            /(<script type="application\/ld\+json" id="base-org-schema">)([\s\S]*?)(<\/script>)/,
+            (_, opening, data, closing) =>
+              opening + JSON.stringify(JSON.parse(data), absolutizeSchemaUrl).replace(/</g, '\\u003c') + closing
+          );
 
-          // 1. /blog -> dist/blog.html
           const blogIndexListHtml = BLOG_POSTS.map(
             (p) =>
               `<li><article><h2><a href="/blog/${escapeHtmlAttr(p.slug)}">${escapeHtmlText(p.title)}</a></h2><p>${escapeHtmlText(p.excerpt)}</p></article></li>`
           ).join('');
 
+          const homeTitle = 'Fábrica de Massa de Pastel | Sabor dos Corações';
+          const homeDescription =
+            'Massa de pastel sequinha e crocante e pão de queijo congelado direto da fábrica. Atendemos pastelarias, lanchonetes e outros comércios.';
+          const homeHtml = buildStaticRouteHtml(baseHtml, {
+            title: homeTitle,
+            description: homeDescription,
+            robots: 'index, follow',
+            canonicalPath: '/',
+            structuredData: {
+              '@context': 'https://schema.org',
+              '@type': 'WebPage',
+              '@id': '/#webpage',
+              url: '/',
+              name: homeTitle,
+              description: homeDescription,
+              inLanguage: 'pt-BR',
+              isPartOf: {'@id': '/#website'},
+              about: {'@id': '/#organization'},
+            },
+            // React mounts the existing cinematic view over this initial HTML.
+            rootHtml: `<main><h1>Fábrica de massa de pastel sequinha e crocante.</h1><p>Massas de pastel e pão de queijo congelado para pastelarias, lanchonetes, padarias, lojas de conveniência e buffets. Compre direto da fábrica.</p><section><h2><a href="/blog">Blog Sabor dos Corações</a></h2><ul>${blogIndexListHtml}</ul></section></main>`,
+          });
+          fs.writeFileSync(baseHtmlPath, homeHtml, 'utf-8');
+
+          // 1. /blog -> dist/blog.html
           const blogIndexHtml = buildStaticRouteHtml(baseHtml, {
             title: 'Blog — Sabor dos Corações | Dicas para Pastelarias e Alimentação',
             description:

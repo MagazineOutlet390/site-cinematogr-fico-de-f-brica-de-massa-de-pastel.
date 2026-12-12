@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
+import { siteUrl } from './siteOrigin';
 
 export interface SeoConfig {
   title: string;
   description: string;
-  canonicalPath: string;
+  canonicalPath?: string;
+  ogImage?: string;
   ogType?: 'website' | 'article';
   robotsContent?: string;
   pastelariaPwa?: boolean;
@@ -38,6 +40,7 @@ export function useRouteSeo({
   title,
   description,
   canonicalPath,
+  ogImage = '/images/hero-poster.webp',
   ogType = 'website',
   robotsContent = 'index, follow',
   pastelariaPwa = false,
@@ -46,18 +49,20 @@ export function useRouteSeo({
   useEffect(() => {
     document.title = title;
 
-    const origin = window.location.origin;
-    const canonicalUrl = `${origin}${canonicalPath}`;
-
-    let canonical = document.head.querySelector<HTMLLinkElement>(
-      'link[rel="canonical"]'
-    );
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
+    if (canonicalPath) {
+      const canonicalUrl = siteUrl(canonicalPath);
+      let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.appendChild(canonical);
+      }
+      canonical.href = canonicalUrl;
+      upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    } else {
+      removeHeadNode('link[rel="canonical"]');
+      removeHeadNode('meta[property="og:url"]');
     }
-    canonical.setAttribute('href', canonicalUrl);
 
     upsertMeta('meta[name="description"]', 'name', 'description', description);
     upsertMeta('meta[name="robots"]', 'name', 'robots', robotsContent);
@@ -69,13 +74,17 @@ export function useRouteSeo({
       'og:description',
       description
     );
-    upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
-    if (canonicalPath === '/') {
-      const image = new URL('/images/hero-poster.webp', origin).href;
-      upsertMeta('meta[property="og:image"]', 'property', 'og:image', image);
-      upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', image);
+    const image = siteUrl(ogImage);
+    upsertMeta('meta[property="og:image"]', 'property', 'og:image', image);
+    upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', image);
+    if (ogImage === '/images/hero-poster.webp') {
       upsertMeta('meta[property="og:image:width"]', 'property', 'og:image:width', '1920');
       upsertMeta('meta[property="og:image:height"]', 'property', 'og:image:height', '1088');
+      upsertMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', 'Imagem gastronômica da Sabor dos Corações');
+    } else {
+      removeHeadNode('meta[property="og:image:width"]');
+      removeHeadNode('meta[property="og:image:height"]');
+      removeHeadNode('meta[property="og:image:alt"]');
     }
     upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
     upsertMeta(
@@ -154,6 +163,7 @@ export function useRouteSeo({
     title,
     description,
     canonicalPath,
+    ogImage,
     ogType,
     robotsContent,
     pastelariaPwa,

@@ -7,6 +7,7 @@ import { Suspense, lazy, useEffect, useState, useCallback, useMemo } from 'react
 import { MotionConfig } from 'motion/react';
 import { SegmentId } from './data/b2bCatalog';
 import { useRouteSeo } from './utils/seo';
+import { SITE_ORIGIN } from './utils/siteOrigin';
 import { TopNav } from './components/TopNav';
 import { CinematicHero } from './components/CinematicHero';
 import { VerticalTripleCarousel } from './components/VerticalTripleCarousel';
@@ -49,19 +50,18 @@ function HomeView({
   onNavigate: (path: string, hash?: string) => void;
 }) {
   const homeStructuredData = useMemo(() => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
     return [
       {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        '@id': `${origin}/#webpage`,
-        url: `${origin}/`,
+        '@id': `${SITE_ORIGIN}/#webpage`,
+        url: `${SITE_ORIGIN}/`,
         name: 'Fábrica de Massa de Pastel | Sabor dos Corações',
         description:
           'Massa de pastel sequinha e crocante e pão de queijo congelado direto da fábrica. Atendemos pastelarias, lanchonetes e outros comércios.',
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${origin}/#website` },
-        about: { '@id': `${origin}/#organization` },
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        about: { '@id': `${SITE_ORIGIN}/#organization` },
       },
       {
         '@context': 'https://schema.org',
@@ -71,7 +71,7 @@ function HomeView({
             '@type': 'ListItem',
             position: 1,
             name: 'Início',
-            item: `${origin}/`,
+            item: `${SITE_ORIGIN}/`,
           },
         ],
       },
@@ -145,7 +145,6 @@ function NotFoundPage({
     title: 'Página não encontrada | Sabor dos Corações',
     description:
       'O endereço solicitado não foi encontrado no site da Fábrica de Massa de Pastel Sabor dos Corações.',
-    canonicalPath: '/404',
     ogType: 'website',
     robotsContent: 'noindex, nofollow',
   });

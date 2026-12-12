@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { BLOG_CATEGORIES, BLOG_POSTS } from '../data/blogPosts';
 import { useRouteSeo } from '../utils/seo';
+import { SITE_ORIGIN } from '../utils/siteOrigin';
 import { ShimmerHeading } from './ShimmerHeading';
 
 interface BlogIndexPageProps {
@@ -15,7 +16,6 @@ export const BlogIndexPage: React.FC<BlogIndexPageProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
   useRouteSeo({
     title: 'Blog — Sabor dos Corações | Dicas para Pastelarias e Alimentação',
@@ -27,11 +27,11 @@ export const BlogIndexPage: React.FC<BlogIndexPageProps> = ({
       {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        '@id': `${origin}/blog#webpage`,
-        url: `${origin}/blog`,
+        '@id': `${SITE_ORIGIN}/blog#webpage`,
+        url: `${SITE_ORIGIN}/blog`,
         name: 'Blog Sabor dos Corações — Dicas para Pastelarias e Alimentação',
-        isPartOf: { '@id': `${origin}/#website` },
-        about: { '@id': `${origin}/#organization` },
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        about: { '@id': `${SITE_ORIGIN}/#organization` },
       },
       {
         '@context': 'https://schema.org',
@@ -41,13 +41,13 @@ export const BlogIndexPage: React.FC<BlogIndexPageProps> = ({
             '@type': 'ListItem',
             position: 1,
             name: 'Início',
-            item: `${origin}/`,
+            item: `${SITE_ORIGIN}/`,
           },
           {
             '@type': 'ListItem',
             position: 2,
             name: 'Blog',
-            item: `${origin}/blog`,
+            item: `${SITE_ORIGIN}/blog`,
           },
         ],
       },
