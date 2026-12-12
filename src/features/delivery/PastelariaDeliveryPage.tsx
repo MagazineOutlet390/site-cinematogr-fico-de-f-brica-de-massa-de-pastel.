@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { trackDeliveryEvent } from '../../utils/analytics';
 import { useRouteSeo } from '../../utils/seo';
+import { SITE_ORIGIN } from '../../utils/siteOrigin';
 import { CartCheckoutDrawer } from './components/CartCheckoutDrawer';
 import { FloatingConversionBar } from './components/FloatingConversionBar';
 import { MenuCatalogSection } from './components/MenuCatalogSection';
@@ -67,14 +68,13 @@ export const PastelariaDeliveryPage: React.FC<PastelariaDeliveryPageProps> = ({
 
   // Independent Semantic & Local SEO (strictly noindex while demoMode is active)
   const structuredData = useMemo(() => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const restaurantEntity: Record<string, unknown> = {
       '@context': 'https://schema.org',
       '@type': ['Restaurant', 'FoodEstablishment'],
-      '@id': `${origin}/pastelaria#restaurant`,
+      '@id': `${SITE_ORIGIN}/pastelaria#restaurant`,
       name: PASTELARIA_CONFIG.storeName,
-      url: `${origin}/pastelaria`,
-      image: `${origin}/images/pastelaria/pastel-hero.webp`,
+      url: `${SITE_ORIGIN}/pastelaria`,
+      image: `${SITE_ORIGIN}/images/pastelaria/pastel-hero.webp`,
       servesCuisine: 'Pastelaria Brasileira',
     };
 
@@ -99,14 +99,14 @@ export const PastelariaDeliveryPage: React.FC<PastelariaDeliveryPageProps> = ({
       {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        '@id': `${origin}/pastelaria#webpage`,
-        url: `${origin}/pastelaria`,
+        '@id': `${SITE_ORIGIN}/pastelaria#webpage`,
+        url: `${SITE_ORIGIN}/pastelaria`,
         name: 'Pastelaria Sabor dos Corações | Cardápio e Pedidos Online',
         description:
           'Conheça o cardápio da Pastelaria Sabor dos Corações, escolha seus sabores favoritos e faça seu pedido pelo WhatsApp.',
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${origin}/#website` },
-        about: { '@id': `${origin}/pastelaria#restaurant` },
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        about: { '@id': `${SITE_ORIGIN}/pastelaria#restaurant` },
       },
       {
         '@context': 'https://schema.org',
@@ -116,13 +116,13 @@ export const PastelariaDeliveryPage: React.FC<PastelariaDeliveryPageProps> = ({
             '@type': 'ListItem',
             position: 1,
             name: 'Início',
-            item: `${origin}/`,
+            item: `${SITE_ORIGIN}/`,
           },
           {
             '@type': 'ListItem',
             position: 2,
             name: 'Pastelaria Sabor dos Corações',
-            item: `${origin}/pastelaria`,
+            item: `${SITE_ORIGIN}/pastelaria`,
           },
         ],
       },
@@ -135,6 +135,7 @@ export const PastelariaDeliveryPage: React.FC<PastelariaDeliveryPageProps> = ({
     description:
       'Conheça o cardápio da Pastelaria Sabor dos Corações, escolha seus sabores favoritos e faça seu pedido pelo WhatsApp.',
     canonicalPath: '/pastelaria',
+    ogImage: '/images/pastelaria/pastel-hero.webp',
     ogType: 'website',
     robotsContent: PASTELARIA_CONFIG.demoMode
       ? 'noindex, nofollow'
